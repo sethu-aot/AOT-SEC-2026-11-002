@@ -27,7 +27,7 @@ Open **Windows PowerShell** (right-click Start → Windows PowerShell) and paste
 iex (irm https://raw.githubusercontent.com/sethu-aot/AOT-SEC-2026-11-002/main/polinRider-check.ps1)
 ```
 
-If your laptop has a strict execution policy, use this instead:
+If your laptop has a strict execution policy (mostly everyone has, and if error occures for above), use this instead:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -Command "iex (irm https://raw.githubusercontent.com/sethu-aot/AOT-SEC-2026-11-002/main/polinRider-check.ps1)"
@@ -65,9 +65,9 @@ The exact paths are printed at the top of the run, before the scan starts.
 
 | Result at the bottom of the report | What it means | Your next step |
 |---|---|---|
-| `All checks passed` | PASS — no PolinRider indicator found | Send the `.txt` to IT as confirmation. |
-| `Warnings only` / exit code 2 | REVIEW | Send the `.txt` to IT. Don't run `npm run dev` / `npm run build` in any flagged repo until IT confirms. |
-| `INFECTED` / exit code 3 | A critical indicator was found | **1.** Don't type or copy any passwords on this laptop. **2.** Close VS Code / Cursor and stop dev servers; **don't run npm**. **3.** Disconnect from the network (Wi-Fi off). **4.** Send the `.txt` to IT from **another device**. **5.** Change your GitHub and other passwords from **another device**. **Don't delete anything** — IT needs the evidence. |
+| `All checks passed` | PASS — no PolinRider indicator found | Copy and paste `.txt` contents or terminal output in the google sheet corresponding to your name. |
+| `Warnings only` / exit code 2 | REVIEW | Copy and paste `.txt` contents or terminal output in the google sheet corresponding to your name. Don't run `npm run dev` / `npm run build` in any flagged repo until DevOps confirms. |
+| `INFECTED` / exit code 3 | A critical indicator was found | **1.** Don't type or copy any passwords on this laptop. **2.** Close VS Code / Cursor and stop dev servers; **don't run npm**. **3.** Disconnect from the network (Wi-Fi off). **4.** Send the `.txt` to DevOps. **5.** Change your GitHub and other passwords from **another device**. **Don't delete anything** — DevOps needs the evidence. |
 
 ---
 
@@ -107,11 +107,3 @@ Get-FileHash -Algorithm SHA256 .\polinRider-check.ps1
 curl -fsSL https://raw.githubusercontent.com/sethu-aot/AOT-SEC-2026-11-002/main/polinRider-check.sh -o polinRider-check.sh
 shasum -a 256 polinRider-check.sh
 ```
-
----
-
-## Reporting questions back
-
-- Incident ID: **AOT-SEC-2026-11-001**
-- Incident Commander: **Sethu Satheesh** (DevOps)
-- Send reports to IT (Endpoint Central) and CC the incident commander.
