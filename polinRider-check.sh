@@ -181,24 +181,13 @@ if [ "$OS" = mac ]; then
       add_find INFO "Quarantine" "LSQuarantine entries from npm/github in last events (manual review)" "" ""
     fi
   fi
-  if command -v log >/dev/null 2>&1; then
-    LOG_OUT=$(mktemp -t polinrider_log.XXXXXX)
-    say "      querying unified log (last 7d, no time cap)..."
-    ( log show --last 7d --predicate 'eventMessage CONTAINS[c] "PolinRider" OR eventMessage CONTAINS[c] "ShaiHulud" OR eventMessage CONTAINS[c] "Commando.A"' > "$LOG_OUT" 2>/dev/null ) &
-    LOG_PID=$!
-    waited=0
-    while kill -0 "$LOG_PID" 2>/dev/null; do
-      sleep 5; waited=$((waited + 5))
-      # Heartbeat every 15s so the user knows it's still working
-      if [ $((waited % 15)) = 0 ]; then
-        printf '      ... %ds elapsed, still querying unified log (can be slow on busy Macs, let it finish)\n' "$waited"
-      fi
-    done
-    wait "$LOG_PID" 2>/dev/null
-    n=$(wc -l < "$LOG_OUT" | tr -d ' ')
-    [ "${n:-0}" -gt 1 ] && add_find CRITICAL "Unified log" "$n log lines mention PolinRider/ShaiHulud/Commando.A in last 7 days"
-    rm -f "$LOG_OUT"
-  fi
+  # NOTE: a previous version of this script ran `log show --last 7d --predicate
+  # 'eventMessage CONTAINS "PolinRider" OR ...'`. That matched XProtect scans of the
+  # script file itself (which contains those strings) and every execution of the check
+  # script by the user — pure false positives. macOS unified log does not reliably
+  # carry XProtect malware-family names anyway. We now rely only on LSQuarantine above
+  # and on the hard indicators in steps 2-11.
+  :
 else
   for f in /var/log/clamav/clamav.log /var/log/clamav/clamd.log /var/log/clamav/freshclam.log "$HOME/.clamav.log"; do
     [ -r "$f" ] && grep -iE 'PolinRider|ShaiHulud|Commando\.A' "$f" 2>/dev/null | head -5 | while read -r line; do
